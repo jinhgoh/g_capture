@@ -9,6 +9,15 @@ A local Windows screen capture and annotation application. Requires Windows 10/1
 
 ## Run
 
+For the standalone Windows build, double-click **dist\G Capture.exe**. Python
+does not need to be installed. You can move the executable to any writable folder;
+preferences are saved in `settings.json` beside it. Launching it again opens the
+existing editor, including when it is minimized or hidden in the tray. During a
+capture, the editor opens after the capture finishes. Quit from the tray to exit.
+
+To rebuild the executable from source, run **build.bat** (requires Python 3.10+
+with Tcl/Tk and internet access to install build dependencies).
+
 Double-click **launch.bat** to start. It finds Python 3.10 or newer, creates a local
 `.venv`, and installs missing dependencies automatically. First-time setup requires
 internet access; later launches work offline and close the console after startup.
@@ -70,3 +79,14 @@ python -m unittest -v
 ```
 
 Tests cover exact multi-frame stitching, end-of-scroll detection, mismatch rejection, mosaic boundaries, live desktop grabbing, and editor undo/redo. The desktop test briefly opens a window. Manual testing is still needed across different monitor/DPI layouts and scrollable applications.
+
+## Project layout
+
+- `app.py`: entry point used by the launcher and executable build.
+- `g_capture/`: application, capture, annotation, tray, and settings modules.
+- `tests/`: automated tests, discovered by `python -m unittest -v`.
+- `scripts/`: executable build and packaged-app smoke test helpers.
+- `assets/`: application icons and artwork.
+- `build/` and `dist/`: generated build output.
+
+Source preferences remain in `settings.json` at the project root.

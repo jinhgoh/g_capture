@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch, call
-from settings import DEFAULT_SHORTCUTS, parse_shortcut, validate, load_shortcuts, save_shortcuts, load_open_editor_from_tray
+from g_capture.settings import DEFAULT_SHORTCUTS, parse_shortcut, validate, load_shortcuts, save_shortcuts, load_open_editor_from_tray
 
 
 class ShortcutTests(unittest.TestCase):
@@ -27,16 +27,16 @@ class ShortcutTests(unittest.TestCase):
             self.assertEqual(load_shortcuts(path), DEFAULT_SHORTCUTS)
 
     def test_conflict_and_write_failure_restore_previous_bindings(self):
-        from app import App
+        from g_capture.app import App
         fake = SimpleNamespace(shortcuts=DEFAULT_SHORTCUTS.copy(), update_shortcut_summary=lambda failed=(): None)
         candidate = dict(DEFAULT_SHORTCUTS, **{'1': 'Ctrl+F8'})
-        with patch('app.windows.hotkeys', side_effect=[[1], []]) as register, patch('app.save_shortcuts') as save:
+        with patch('g_capture.app.windows.hotkeys', side_effect=[[1], []]) as register, patch('g_capture.app.save_shortcuts') as save:
             with self.assertRaises(ValueError):
                 App.apply_shortcuts(fake, candidate)
             save.assert_not_called()
             self.assertEqual(register.call_args.kwargs['shortcuts'], DEFAULT_SHORTCUTS)
             self.assertEqual(fake.shortcuts, DEFAULT_SHORTCUTS)
-        with patch('app.windows.hotkeys', return_value=[]) as register, patch('app.save_shortcuts', side_effect=OSError('Read only')):
+        with patch('g_capture.app.windows.hotkeys', return_value=[]) as register, patch('g_capture.app.save_shortcuts', side_effect=OSError('Read only')):
             with self.assertRaises(OSError):
                 App.apply_shortcuts(fake, candidate)
             self.assertEqual(register.call_args.kwargs['shortcuts'], DEFAULT_SHORTCUTS)
@@ -55,7 +55,7 @@ class ShortcutTests(unittest.TestCase):
             self.assertFalse(load_open_editor_from_tray(path))
 
     def test_registration_releases_old_keys(self):
-        import windows
+        from g_capture import windows
         try:
             with patch.object(windows.user32, 'RegisterHotKey', return_value=1) as register, patch.object(windows.user32, 'UnregisterHotKey', return_value=1) as unregister:
                 windows.hotkeys(shortcuts=DEFAULT_SHORTCUTS)
@@ -68,8 +68,8 @@ class ShortcutTests(unittest.TestCase):
             windows.hotkeys(False)
 
     def test_dialog_opens(self):
-        from app import App
-        import windows
+        from g_capture.app import App
+        from g_capture import windows
         app = App()
         try:
             app.show_shortcuts()

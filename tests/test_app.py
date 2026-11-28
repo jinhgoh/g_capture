@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 import numpy as np
 from PIL import Image
-from imaging import mosaic, stitch
+from g_capture.imaging import mosaic, stitch
 
 
 class ImageTests(unittest.TestCase):
@@ -32,8 +32,8 @@ class ImageTests(unittest.TestCase):
 
 class DesktopTests(unittest.TestCase):
     def test_editor_and_desktop(self):
-        import windows
-        from app import App
+        from g_capture import windows
+        from g_capture.app import App
         windows.dpi_aware()
         app = App()
         try:

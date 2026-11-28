@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 from PIL import Image
-from app import App
+from g_capture.app import App
 
 
 class EditableAnnotationTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class EditableAnnotationTests(unittest.TestCase):
 
     def add(self, kind, start=(30, 30), end=(100, 100)):
         self.app.tool.set(kind)
-        with patch('app.simpledialog.askstring', return_value='Hello'):
+        with patch('g_capture.app.simpledialog.askstring', return_value='Hello'):
             self.app.edit_start(self.event(*start))
             self.app.edit_move(self.event(*end))
             self.app.edit_end(self.event(*end))
@@ -49,7 +49,7 @@ class EditableAnnotationTests(unittest.TestCase):
 
     def test_text_style_delete_and_crop_preserve_editability(self):
         self.add('Text')
-        with patch('app.simpledialog.askstring', return_value='Changed'):
+        with patch('g_capture.app.simpledialog.askstring', return_value='Changed'):
             self.app.edit_text()
         self.app.font_size.set(42)
         self.app.apply_style()
@@ -70,7 +70,7 @@ class EditableAnnotationTests(unittest.TestCase):
 
     def test_export_uses_composite_without_selection_handles(self):
         self.add('Arrow')
-        with patch('app.windows.copy_image') as copy_image:
+        with patch('g_capture.app.windows.copy_image') as copy_image:
             self.app.copy()
         self.assertEqual(copy_image.call_args.args[0].tobytes(), self.app.image.tobytes())
         self.assertNotEqual(self.app.image.tobytes(), self.app.base_image.tobytes())

@@ -5,7 +5,7 @@ import io
 import queue
 import threading
 from PIL import ImageGrab
-from settings import DEFAULT_SHORTCUTS, parse_shortcut, validate
+from g_capture.settings import DEFAULT_SHORTCUTS, parse_shortcut, validate
 
 user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32

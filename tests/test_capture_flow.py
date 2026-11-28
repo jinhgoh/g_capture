@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from PIL import Image
-from app import App
+from g_capture.app import App
 
 
 class CaptureFlowTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class CaptureFlowTests(unittest.TestCase):
     def test_completed_capture_copies_and_keeps_image(self):
         app = self.fake_app()
         image = Image.new('RGB', (10, 10))
-        with patch('app.windows.copy_image') as copy:
+        with patch('g_capture.app.windows.copy_image') as copy:
             App.capture_done(app, image, None)
         copy.assert_called_once_with(image)
         app.set_image.assert_called_once_with(image, add_history=True)
@@ -23,7 +23,7 @@ class CaptureFlowTests(unittest.TestCase):
 
     def test_cancellation_keeps_window_hidden_and_preserves_clipboard_and_image(self):
         app = self.fake_app()
-        with patch('app.windows.copy_image') as copy:
+        with patch('g_capture.app.windows.copy_image') as copy:
             App.capture_done(app, None, None)
         copy.assert_not_called()
         app.set_image.assert_not_called()
@@ -34,7 +34,7 @@ class CaptureFlowTests(unittest.TestCase):
     def test_clipboard_failure_keeps_capture_without_dialog(self):
         app = self.fake_app()
         image = Image.new('RGB', (10, 10))
-        with patch('app.windows.copy_image', side_effect=RuntimeError('Clipboard busy')), patch('app.messagebox.showerror') as dialog:
+        with patch('g_capture.app.windows.copy_image', side_effect=RuntimeError('Clipboard busy')), patch('g_capture.app.messagebox.showerror') as dialog:
             App.capture_done(app, image, None)
         app.set_image.assert_called_once_with(image, add_history=True)
         self.assertIn('automatic copy failed', app.status.set.call_args.args[0])
@@ -45,7 +45,7 @@ class CaptureFlowTests(unittest.TestCase):
                               state=Mock(return_value='normal'), open_editor_from_tray=False,
                               fixed_w=Mock(get=lambda: 800), fixed_h=Mock(get=lambda: 600),
                               withdraw=Mock(), after=Mock(), destroy=Mock())
-        with patch('app.messagebox.askyesno') as prompt:
+        with patch('g_capture.app.messagebox.askyesno') as prompt:
             App.capture(app, 'Region')
             App.close(app)
         prompt.assert_not_called()
@@ -67,7 +67,7 @@ class CaptureFlowTests(unittest.TestCase):
                     app.after = Mock()
                     App.capture(app, 'Region')
                     image = Image.new('RGB', (10, 10))
-                    with patch('app.windows.copy_image') as copy:
+                    with patch('g_capture.app.windows.copy_image') as copy:
                         App.capture_done(app, image, None)
                     copy.assert_called_once_with(image)
                     app.set_image.assert_called_once_with(image, add_history=True)

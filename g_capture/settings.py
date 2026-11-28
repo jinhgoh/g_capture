@@ -1,8 +1,10 @@
 """Validated, portable shortcut preferences."""
 import json
+import sys
 from pathlib import Path
 
-SETTINGS_PATH = Path(__file__).with_name('settings.json')
+SETTINGS_PATH = (Path(sys.executable).parent if getattr(sys, 'frozen', False)
+                 else Path(__file__).resolve().parent.parent) / 'settings.json'
 DEFAULT_SHORTCUTS = {'1': 'Print Screen', '2': 'Ctrl+Alt+2', '3': 'Ctrl+Alt+3'}
 KEYS = ['Print Screen'] + [f'F{i}' for i in range(1, 12)] + list('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
 MODIFIERS = {'Ctrl': 2, 'Alt': 1, 'Shift': 4}

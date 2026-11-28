@@ -8,7 +8,7 @@ import sys
 from PIL import Image
 import pystray
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def startup_path():
@@ -27,18 +27,22 @@ def set_startup(enabled):
     if not enabled:
         path.unlink(missing_ok=True)
         return
-    pythonw = Path(sys.executable).with_name('pythonw.exe')
+    frozen = getattr(sys, 'frozen', False)
+    pythonw = Path(sys.executable) if frozen else Path(sys.executable).with_name('pythonw.exe')
     if not pythonw.is_file():
         raise FileNotFoundError('Cannot find pythonw.exe next to Python.')
+    arguments = '--tray' if frozen else chr(34) + str(ROOT / 'app.py') + chr(34) + ' --tray'
+    working = pythonw.parent if frozen else ROOT
+    icon = pythonw if frozen else ROOT / 'assets' / 'capture-studio.ico'
     def quoted(value):
         return "'" + str(value).replace("'", "''") + "'"
     script = (
         "$ErrorActionPreference = 'Stop'; "
         f"$link = (New-Object -ComObject WScript.Shell).CreateShortcut({quoted(path)}); "
         f"$link.TargetPath = {quoted(pythonw)}; "
-        f"$link.Arguments = {quoted(chr(34) + str(ROOT / 'app.py') + chr(34) + ' --tray')}; "
-        f"$link.WorkingDirectory = {quoted(ROOT)}; "
-        f"$link.IconLocation = {quoted(ROOT / 'assets' / 'capture-studio.ico')}; "
+        f"$link.Arguments = {quoted(arguments)}; "
+        f"$link.WorkingDirectory = {quoted(working)}; "
+        f"$link.IconLocation = {quoted(icon)}; "
         "$link.Save()"
     )
     subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script],

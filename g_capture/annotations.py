@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import math
 from PIL import Image, ImageDraw, ImageFont
-from imaging import mosaic
+from g_capture.imaging import mosaic
 
 
 @dataclass

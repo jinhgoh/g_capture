@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from app import App
+from g_capture.app import App
 
 
 class TrayTests(unittest.TestCase):
@@ -27,8 +27,8 @@ class TrayTests(unittest.TestCase):
         commands.put('startup')
         app = SimpleNamespace(tray=SimpleNamespace(commands=commands, icon=Mock()),
                               after=Mock(), poll=Mock())
-        with patch('app.startup_enabled', return_value=True), patch('app.set_startup') as change, \
-                patch('app.windows.poll_hotkeys', return_value=[]):
+        with patch('g_capture.app.startup_enabled', return_value=True), patch('g_capture.app.set_startup') as change, \
+                patch('g_capture.app.windows.poll_hotkeys', return_value=[]):
             App.poll(app)
         change.assert_called_once_with(False)
         app.tray.icon.update_menu.assert_called_once()
