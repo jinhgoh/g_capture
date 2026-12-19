@@ -84,7 +84,7 @@ horizontal printed text; complex layouts and handwriting may be inaccurate.
 
 ## Edit and export
 
-Pen, translucent highlighter, arrows, rectangles, ellipses, text (including Korean), mosaic, and crop. Select a drawing tool and drag on the image; Text asks for text to place.
+Pen, translucent highlighter, arrows, rectangles, ellipses, text (including Korean), mosaic, and crop. Select a drawing tool and drag on the image. For **Text**, click where you want the text, type it, and choose a background. **Transparent** shows the image behind the letters. **Opaque** adds a solid black or white box for contrast with the text color. The first label starts transparent, and new labels reuse your last placement choice. To change an existing label’s background, select it and click **Edit text**.
 
 Annotations stay editable while the image is open. After adding an annotation, the app switches to **Select** and selects it. Click an existing element to select it (the topmost overlapping element wins), drag inside its selection box to move it, or drag a corner handle to resize it. Text resizing scales its font proportionally. Use **Edit text** or double-click selected text to change its content. Set **Font size**, **Stroke width**, or **Color**, then click **Apply style** to update the selected element. **Delete** removes it. Cropping keeps annotation objects editable.
 

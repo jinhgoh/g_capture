@@ -21,6 +21,27 @@ TEXT = '#e7edf5'
 ACCENT = '#58d5b2'
 
 
+class TextDialog(simpledialog.Dialog):
+    def __init__(self, parent, title, text='', opaque_background=False):
+        self.text = tk.StringVar(parent, value=text)
+        self.opaque_background = tk.BooleanVar(parent, value=opaque_background)
+        super().__init__(parent, title)
+
+    def body(self, frame):
+        ttk.Label(frame, text='Text').grid(row=0, column=0, sticky='w', padx=5, pady=5)
+        entry = ttk.Entry(frame, textvariable=self.text, width=36)
+        entry.grid(row=0, column=1, columnspan=2, padx=5, pady=5)
+        entry.selection_range(0, 'end')
+        ttk.Label(frame, text='Background').grid(row=1, column=0, sticky='w', padx=5)
+        for column, (label, opaque) in enumerate([('Transparent', False), ('Opaque', True)], start=1):
+            ttk.Radiobutton(frame, text=label, variable=self.opaque_background, value=opaque).grid(
+                row=1, column=column, sticky='w', padx=5, pady=5)
+        return entry
+
+    def apply(self):
+        self.result = (self.text.get(), self.opaque_background.get())
+
+
 class Selection(tk.Toplevel):
     def __init__(self, parent, mode, callback, size):
         super().__init__(parent)
@@ -124,6 +145,7 @@ class App(tk.Tk):
         self.tool = tk.StringVar(value='Pen')
         self.stroke = tk.IntVar(value=4)
         self.font_size = tk.IntVar(value=24)
+        self.last_text_opaque = False
         self.delay = tk.IntVar(value=0)
         self.fixed_w, self.fixed_h = tk.IntVar(value=800), tk.IntVar(value=600)
         self.zoom = tk.StringVar(value='Fit')
@@ -635,10 +657,10 @@ class App(tk.Tk):
         if item.kind != 'Text':
             return
         self.editing = False
-        text = simpledialog.askstring('Edit text', 'Text:', initialvalue=item.text, parent=self)
-        if text is not None and text != item.text:
+        result = TextDialog(self, 'Edit text', item.text, item.opaque_background).result
+        if result is not None and result != (item.text, item.opaque_background):
             self.checkpoint()
-            item.text = text
+            item.text, item.opaque_background = result
             self.rebuild()
 
     def delete_annotation(self):
@@ -700,9 +722,13 @@ class App(tk.Tk):
         box = (min(start[0], end[0]), min(start[1], end[1]), max(start[0], end[0]), max(start[1], end[1]))
         if tool in ('Crop', 'Mosaic', 'Rectangle', 'Ellipse') and (box[2] <= box[0] or box[3] <= box[1]):
             return
-        text = simpledialog.askstring('Add text', 'Text to place at the selected point:', parent=self) if tool == 'Text' else None
-        if tool == 'Text' and not text:
-            return
+        text, opaque_background = '', False
+        if tool == 'Text':
+            result = TextDialog(self, 'Add text', opaque_background=self.last_text_opaque).result
+            if result is None or not result[0]:
+                return
+            text, opaque_background = result
+            self.last_text_opaque = opaque_background
         self.checkpoint()
         if tool == 'Crop':
             self.base_image = self.base_image.crop(box)
@@ -710,7 +736,8 @@ class App(tk.Tk):
                 item.move(-box[0], -box[1])
         else:
             points = list(self.points) if tool in ('Pen', 'Highlighter') else [start, end]
-            self.annotations.append(Annotation(tool, points, self.color, width, text or '', font_size))
+            self.annotations.append(Annotation(tool, points, self.color, width, text, font_size,
+                                               opaque_background=opaque_background))
             self.selected = len(self.annotations)-1
             self.tool.set('Select')
         self.rebuild()
